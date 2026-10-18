@@ -125,6 +125,13 @@ Rectangle {
                 font.family: root.rubikMediumFont
             }
 
+            ToolBox {
+              id: toolBox
+              cardBgColor: root.cardBgColor
+              btnBgColor: root.btnSecondaryBgColor
+              textColor: root.txtTertiaryColor
+            }
+
             LoginForm {
                 id: loginForm
                 accentColor: root.accentColor
