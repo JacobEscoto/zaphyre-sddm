@@ -2,12 +2,10 @@ import QtQuick
 
 Item {
     id: clock
-    implicitWidth: timeRow.implicitWidth
-    implicitHeight: timeRow.implicitHeight
 
     property string backgroundSource: ""
-    property color timeColor: "#CDD6F4"
     property string fontFamily: "Rubik"
+    property color timeColor: "#CDD6F4"
     property string timeStr: ""
 
     function updateTime() {
@@ -31,44 +29,49 @@ Item {
         clock.timeStr = hrStr + minStr;
     }
 
+    implicitHeight: timeRow.implicitHeight
+    implicitWidth: timeRow.implicitWidth
+
     Component.onCompleted: {
         updateTime();
     }
 
     Row {
         id: timeRow
+
         anchors.centerIn: parent
         spacing: 10
 
         Column {
             spacing: -70
+
             Text {
-                text: clock.timeStr.substring(0, 2)
-                color: clock.timeColor
-                font.pixelSize: 200
-                font.family: clock.fontFamily
-                font.weight: Font.Bold
-                width: 130
-                horizontalAlignment: Text.AlignHCenter
                 antialiasing: true
+                color: clock.timeColor
+                font.family: clock.fontFamily
+                font.pixelSize: 200
+                font.weight: Font.Bold
+                horizontalAlignment: Text.AlignHCenter
+                text: clock.timeStr.substring(0, 2)
+                width: 130
             }
             Text {
-                text: clock.timeStr.slice(-2)
-                color: clock.timeColor
-                font.pixelSize: 200
-                font.family: clock.fontFamily
-                font.weight: Font.Bold
-                width: 130
-                horizontalAlignment: Text.AlignHCenter
                 antialiasing: true
+                color: clock.timeColor
+                font.family: clock.fontFamily
+                font.pixelSize: 200
+                font.weight: Font.Bold
+                horizontalAlignment: Text.AlignHCenter
+                text: clock.timeStr.slice(-2)
+                width: 130
             }
         }
     }
-
     Timer {
         interval: 1000
-        running: true
         repeat: true
+        running: true
+
         onTriggered: updateTime()
     }
 }

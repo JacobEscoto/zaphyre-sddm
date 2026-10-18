@@ -6,24 +6,23 @@ import QtQuick
 
 Rectangle {
     id: mainDate
-    color: mainDate.bgColor
-    radius: 25
-    
+
+    property color bgColor: "#99151A26"
+    property string dateStr: ""
+    property string fontFamily: "Rubik"
     property int padX: 32
     property int padY: 18
-    property color bgColor: "#99151A26"
     property color textColor: "#CDD6F4"
-
-    implicitWidth: textItem.implicitWidth + padX * 2
-    implicitHeight: textItem.implicitHeight + padY * 2
-
-    property string fontFamily: "Rubik"
-    property string dateStr: ""
 
     function getDate() {
         var date = new Date();
         dateStr = Qt.formatDate(date, "dddd, MMM dd");
     }
+
+    color: mainDate.bgColor
+    implicitHeight: textItem.implicitHeight + padY * 2
+    implicitWidth: textItem.implicitWidth + padX * 2
+    radius: 25
 
     Component.onCompleted: {
         getDate();
@@ -31,11 +30,12 @@ Rectangle {
 
     Text {
         id: textItem
-        text: mainDate.dateStr
+
+        anchors.centerIn: parent
         color: mainDate.textColor
+        font.family: mainDate.fontFamily
         font.pixelSize: 24
         font.weight: Font.Medium
-        font.family: mainDate.fontFamily
-        anchors.centerIn: parent
+        text: mainDate.dateStr
     }
 }

@@ -4,46 +4,22 @@ import QtQuick.Layouts
 
 Item {
     id: container
-    implicitWidth: 380
-    implicitHeight: 220
 
     property color accentColor: "#4169E1"
+    property color btnPrimaryBgColor: "#2c3e6b"
+    property color btnSecondaryBgColor: "#222c3d"
     property color cardBgColor: "#99151a26"
     property color inputBgColor: "#990f121b"
-    property color inputBorderColor: "#2a3958"
     property color inputBorderActiveColor: "#5c82f2"
-    property color btnSecondaryBgColor: "#222c3d"
-    property color btnPrimaryBgColor: "#2c3e6b"
-    property color textPrimaryColor: "#ffffff"
-    property color textSecondaryColor: "#8ea8f6"
-    property color placeholderColor: "#4A5B82"
-    property color warningColor: "#E0AF68"
-
-    property int userIndex: 0
+    property color inputBorderColor: "#2a3958"
     property bool isLoggingIn: false
+    property color placeholderColor: "#4A5B82"
     property int sessionIndex: 0
     property var sessionNames: []
-
-    Component.onCompleted: {
-        if (typeof userModel !== "undefined" && userModel.lastIndex >= 0)
-            userIndex = userModel.lastIndex;
-        if (typeof sessionModel !== "undefined" && sessionModel.lastIndex >= 0)
-            sessionIndex = sessionModel.lastIndex;
-    }
-
-    // Saves the real name of each session
-    Repeater {
-        model: (typeof sessionModel !== "undefined") ? sessionModel : null
-
-        delegate: Item {
-            visible: false
-            Component.onCompleted: {
-                var arr = container.sessionNames.slice();
-                arr[index] = model.name;
-                container.sessionNames = arr;
-            }
-        }
-    }
+    property color textPrimaryColor: "#ffffff"
+    property color textSecondaryColor: "#8ea8f6"
+    property int userIndex: 0
+    property color warningColor: "#E0AF68"
 
     function cleanName(name) {
         if (!name)
@@ -58,26 +34,6 @@ Item {
         s = s.replace(/[-_]/g, ' ');
         return s.charAt(0).toUpperCase() + s.slice(1);
     }
-
-    function sessionName(i) {
-        var n = container.sessionNames[i];
-        return (n && String(n).trim() !== "") ? String(n).trim() : "Session";
-    }
-
-    function getCurrentUserName() {
-        if (typeof userModel !== "undefined" && userModel.count > 0) {
-            var idx = container.userIndex;
-            var modelIdx = userModel.index(idx, 0);
-            var display = userModel.data(modelIdx, Qt.DisplayRole);
-            var edit = userModel.data(modelIdx, Qt.EditRole);
-            var nr = userModel.data(modelIdx, Qt.UserRole + 1);
-            var realName = userModel.data(modelIdx, Qt.UserRole + 2);
-            var finalName = display ? display.toString() : (realName ? realName.toString() : (nr ? nr.toString() : (edit ? edit.toString() : "User")));
-            return cleanName(finalName);
-        }
-        return cleanName(typeof sddm !== "undefined" && sddm.lastUser ? sddm.lastUser : "USER");
-    }
-
     function doLogin() {
         if (isLoggingIn)
             return;
@@ -115,15 +71,56 @@ Item {
         }
         loginTimeout.start();
     }
-
-    Timer {
-        id: loginTimeout
-        interval: 5000
-        onTriggered: container.isLoggingIn = false
+    function getCurrentUserName() {
+        if (typeof userModel !== "undefined" && userModel.count > 0) {
+            var idx = container.userIndex;
+            var modelIdx = userModel.index(idx, 0);
+            var display = userModel.data(modelIdx, Qt.DisplayRole);
+            var edit = userModel.data(modelIdx, Qt.EditRole);
+            var nr = userModel.data(modelIdx, Qt.UserRole + 1);
+            var realName = userModel.data(modelIdx, Qt.UserRole + 2);
+            var finalName = display ? display.toString() : (realName ? realName.toString() : (nr ? nr.toString() : (edit ? edit.toString() : "User")));
+            return cleanName(finalName);
+        }
+        return cleanName(typeof sddm !== "undefined" && sddm.lastUser ? sddm.lastUser : "USER");
+    }
+    function sessionName(i) {
+        var n = container.sessionNames[i];
+        return (n && String(n).trim() !== "") ? String(n).trim() : "Session";
     }
 
+    implicitHeight: 220
+    implicitWidth: 380
+
+    Component.onCompleted: {
+        if (typeof userModel !== "undefined" && userModel.lastIndex >= 0)
+            userIndex = userModel.lastIndex;
+        if (typeof sessionModel !== "undefined" && sessionModel.lastIndex >= 0)
+            sessionIndex = sessionModel.lastIndex;
+    }
+
+    // Saves the real name of each session
+    Repeater {
+        model: (typeof sessionModel !== "undefined") ? sessionModel : null
+
+        delegate: Item {
+            visible: false
+
+            Component.onCompleted: {
+                var arr = container.sessionNames.slice();
+                arr[index] = model.name;
+                container.sessionNames = arr;
+            }
+        }
+    }
+    Timer {
+        id: loginTimeout
+
+        interval: 5000
+
+        onTriggered: container.isLoggingIn = false
+    }
     Connections {
-        target: typeof sddm !== "undefined" ? sddm : null
         function onLoginFailed() {
             container.isLoggingIn = false;
             loginTimeout.stop();
@@ -133,11 +130,14 @@ Item {
         function onLoginSucceeded() {
             loginTimeout.stop();
         }
+
+        target: typeof sddm !== "undefined" ? sddm : null
     }
 
     // Login form: main card
     Rectangle {
         id: mainCard
+
         anchors.fill: parent
         color: container.cardBgColor
         radius: 20
@@ -152,18 +152,17 @@ Item {
                 spacing: 8
 
                 Image {
-                  source: Qt.resolvedUrl("../assets/icons/user.svg")
+                    source: Qt.resolvedUrl("../assets/icons/user.svg")
                 }
 
                 // Username in upper case
                 Text {
-                    text: container.getCurrentUserName().toUpperCase()
                     color: container.textSecondaryColor
-                    font.pixelSize: 11
                     font.bold: true
                     font.letterSpacing: 1.2
+                    font.pixelSize: 11
+                    text: container.getCurrentUserName().toUpperCase()
                 }
-
                 Item {
                     Layout.fillWidth: true
                 }
@@ -172,22 +171,23 @@ Item {
             // Password field with pill style
             TextField {
                 id: passwordField
+
                 Layout.fillWidth: true
                 Layout.preferredHeight: 46
-                horizontalAlignment: Text.AlignHCenter
-                echoMode: TextInput.Password
-                font.pixelSize: 18
                 color: container.textPrimaryColor
+                echoMode: TextInput.Password
                 enabled: !container.isLoggingIn
+                focus: true
+                font.pixelSize: 18
+                horizontalAlignment: Text.AlignHCenter
                 placeholderText: "• • • • • •"
                 placeholderTextColor: container.placeholderColor
-                focus: true
 
                 background: Rectangle {
+                    border.color: passwordField.activeFocus ? container.inputBorderActiveColor : container.inputBorderColor
+                    border.width: passwordField.activeFocus ? 2 : 1
                     color: container.inputBgColor
                     radius: passwordField.height / 2
-                    border.width: passwordField.activeFocus ? 2 : 1
-                    border.color: passwordField.activeFocus ? container.inputBorderActiveColor : container.inputBorderColor
                 }
 
                 onAccepted: container.doLogin()
@@ -196,48 +196,46 @@ Item {
             // Indicator for Caps Lock / Num Lock
             Item {
                 id: lockIndicator
-                Layout.fillWidth: true
-                Layout.preferredHeight: 12
 
                 readonly property bool capsOn: typeof keyboard !== "undefined" && keyboard.capsLock === true
                 readonly property bool numOn: typeof keyboard !== "undefined" && keyboard.numLock === true
 
+                Layout.fillWidth: true
+                Layout.preferredHeight: 12
+
                 Text {
                     anchors.centerIn: parent
-                    visible: lockIndicator.capsOn || lockIndicator.numOn
-                    text: (lockIndicator.capsOn && lockIndicator.numOn)
-                          ? "CAPS LOCK  ·  NUM LOCK ACTIVATED"
-                          : (lockIndicator.capsOn ? "CAPS LOCK ACTIVATED" : "NUM LOCK ACTIVATED")
                     color: container.warningColor
-                    font.pixelSize: 10
                     font.bold: true
                     font.letterSpacing: 1
+                    font.pixelSize: 10
+                    text: (lockIndicator.capsOn && lockIndicator.numOn) ? "CAPS LOCK  ·  NUM LOCK ACTIVATED" : (lockIndicator.capsOn ? "CAPS LOCK ACTIVATED" : "NUM LOCK ACTIVATED")
+                    visible: lockIndicator.capsOn || lockIndicator.numOn
                 }
             }
-
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
 
                 Button {
                     id: anotherUserButton
+
                     Layout.fillWidth: true
                     Layout.preferredHeight: 42
                     visible: typeof userModel !== "undefined" && userModel.count > 1
 
-                    contentItem: Text {
-                        text: "ANOTHER USER"
-                        color: container.textSecondaryColor
-                        font.pixelSize: 11
-                        font.bold: true
-                        font.letterSpacing: 1
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-
                     background: Rectangle {
                         color: anotherUserButton.pressed ? Qt.darker(container.btnSecondaryBgColor, 1.2) : container.btnSecondaryBgColor
                         radius: anotherUserButton.height / 2
+                    }
+                    contentItem: Text {
+                        color: container.textSecondaryColor
+                        font.bold: true
+                        font.letterSpacing: 1
+                        font.pixelSize: 11
+                        horizontalAlignment: Text.AlignHCenter
+                        text: "ANOTHER USER"
+                        verticalAlignment: Text.AlignVCenter
                     }
 
                     onClicked: userPopup.open()
@@ -246,47 +244,46 @@ Item {
                 // Session selector (dropdown)
                 Button {
                     id: sessionButton
-                    Layout.preferredWidth: 96
-                    Layout.preferredHeight: 42
-                    visible: typeof sessionModel !== "undefined" && sessionModel.count > 1
 
-                    contentItem: Text {
-                        text: container.sessionName(container.sessionIndex).toUpperCase()
-                        color: container.textSecondaryColor
-                        font.pixelSize: 11
-                        font.bold: true
-                        font.letterSpacing: 1
-                        elide: Text.ElideRight
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
+                    Layout.preferredHeight: 42
+                    Layout.preferredWidth: 96
+                    visible: typeof sessionModel !== "undefined" && sessionModel.count > 1
 
                     background: Rectangle {
                         color: sessionButton.pressed ? Qt.darker(container.btnSecondaryBgColor, 1.2) : container.btnSecondaryBgColor
                         radius: sessionButton.height / 2
                     }
+                    contentItem: Text {
+                        color: container.textSecondaryColor
+                        elide: Text.ElideRight
+                        font.bold: true
+                        font.letterSpacing: 1
+                        font.pixelSize: 11
+                        horizontalAlignment: Text.AlignHCenter
+                        text: container.sessionName(container.sessionIndex).toUpperCase()
+                        verticalAlignment: Text.AlignVCenter
+                    }
 
                     onClicked: sessionPopup.open()
                 }
-
                 Button {
                     id: unlockButton
+
                     Layout.fillWidth: true
                     Layout.preferredHeight: 42
-
-                    contentItem: Text {
-                        text: container.isLoggingIn ? "UNLOCKING..." : "UNLOCK"
-                        color: container.textPrimaryColor
-                        font.pixelSize: 11
-                        font.bold: true
-                        font.letterSpacing: 1
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
 
                     background: Rectangle {
                         color: container.isLoggingIn ? container.btnSecondaryBgColor : (unlockButton.pressed ? Qt.darker(container.btnPrimaryBgColor, 1.2) : container.btnPrimaryBgColor)
                         radius: unlockButton.height / 2
+                    }
+                    contentItem: Text {
+                        color: container.textPrimaryColor
+                        font.bold: true
+                        font.letterSpacing: 1
+                        font.pixelSize: 11
+                        horizontalAlignment: Text.AlignHCenter
+                        text: container.isLoggingIn ? "UNLOCKING..." : "UNLOCK"
+                        verticalAlignment: Text.AlignVCenter
                     }
 
                     onClicked: container.doLogin()
@@ -294,42 +291,44 @@ Item {
             }
         }
     }
-
     Popup {
         id: userPopup
-        width: 260
+
+        focus: true
         height: (typeof userModel !== "undefined") ? Math.min(200, userModel.count * 40 + 20) : 100
+        modal: true
+        width: 260
         x: (parent ? (parent.width - width) / 2 : 0)
         y: (parent ? (parent.height - height) / 2 : 0)
-        modal: true
-        focus: true
 
         background: Rectangle {
-            color: container.cardBgColor
-            radius: 14
             border.color: container.inputBorderColor
             border.width: 1
+            color: container.cardBgColor
+            radius: 14
         }
 
         ListView {
             id: userList
+
             anchors.fill: parent
             anchors.margins: 10
-            model: (typeof userModel !== "undefined") ? userModel : null
-            spacing: 5
             clip: true
             currentIndex: container.userIndex
+            model: (typeof userModel !== "undefined") ? userModel : null
+            spacing: 5
 
             delegate: ItemDelegate {
-                width: parent.width
                 height: 35
+                width: parent.width
 
                 background: Rectangle {
                     color: (index === container.userIndex) ? container.btnPrimaryBgColor : "transparent"
                     radius: 8
                 }
-
                 contentItem: Text {
+                    color: container.textPrimaryColor
+                    font.pixelSize: 13
                     text: {
                         var mIdx = userModel.index(index, 0);
                         var d = userModel.data(mIdx, Qt.DisplayRole);
@@ -338,8 +337,6 @@ Item {
                         var e = userModel.data(mIdx, Qt.EditRole);
                         return cleanName(d ? d : (r ? r : (n_r ? n_r : e)));
                     }
-                    color: container.textPrimaryColor
-                    font.pixelSize: 13
                     verticalAlignment: Text.AlignVCenter
                 }
 
@@ -350,45 +347,44 @@ Item {
             }
         }
     }
-
     Popup {
         id: sessionPopup
-        width: 260
+
+        focus: true
         height: (typeof sessionModel !== "undefined") ? Math.min(200, sessionModel.count * 40 + 20) : 100
+        modal: true
+        width: 260
         x: (parent ? (parent.width - width) / 2 : 0)
         y: (parent ? (parent.height - height) / 2 : 0)
-        modal: true
-        focus: true
 
         background: Rectangle {
-            color: container.cardBgColor
-            radius: 14
             border.color: container.inputBorderColor
             border.width: 1
+            color: container.cardBgColor
+            radius: 14
         }
 
         ListView {
             anchors.fill: parent
             anchors.margins: 10
+            clip: true
             model: (typeof sessionModel !== "undefined") ? sessionModel : null
             spacing: 5
-            clip: true
 
             delegate: ItemDelegate {
-                width: parent.width
                 height: 35
+                width: parent.width
 
                 background: Rectangle {
                     color: index === container.sessionIndex ? container.btnPrimaryBgColor : "transparent"
                     radius: 8
                 }
-
                 contentItem: Text {
-                    text: model.name
                     color: container.textPrimaryColor
-                    font.pixelSize: 13
-                    verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
+                    font.pixelSize: 13
+                    text: model.name
+                    verticalAlignment: Text.AlignVCenter
                 }
 
                 onClicked: {
