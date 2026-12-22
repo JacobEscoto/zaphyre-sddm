@@ -148,4 +148,15 @@ Rectangle {
             }
         }
     }
+
+    Battery {
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.margins: 32
+        textColor: root.txtPrimaryColor
+        fillColor: root.txtTertiaryColor
+        warnColor: root.warnColor
+        fontFamily: root.rubikMediumFont
+        batPath: "/sys/class/power_supply/BAT1/"
+    }
 }
